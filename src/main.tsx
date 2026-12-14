@@ -65,12 +65,22 @@ function App(){
   stage.classList.add('view-stage-switching');
   const priorVisibility=stage.style.visibility;
   const detailedTransition=view==='reader'||next==='reader';
+  // Reading contains a large document: animate the live surface instead of cloning it.
+  const fadeSlide=async(direction:'out'|'in')=>{
+   const frames=direction==='out'
+    ?[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}]
+    :[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}];
+   const animation=stage.animate(frames,{duration:direction==='out'?130:240,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+   try{await animation.finished}finally{animation.cancel()}
+  };
   void (async()=>{
    let changed=false;
    try{
-    await animateGenie(stage,source,'out',detailedTransition);
+    if(detailedTransition)await fadeSlide('out');
+    else await animateGenie(stage,source,'out',false);
     commit(next==='home');changed=true;
-    await animateGenie(stage,destination,'in',detailedTransition);
+    if(detailedTransition)await fadeSlide('in');
+    else await animateGenie(stage,destination,'in',false);
    }catch{if(!changed)commit()}
    finally{
     stage.style.visibility=priorVisibility;
