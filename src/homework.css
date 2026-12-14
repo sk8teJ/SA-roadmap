@@ -114,3 +114,7 @@
 .homework-part .homework-pdf{width:100%;margin:0 0 18px}
 .homework-part .homework-file-link{margin:0}
 @media(max-width:620px){.homework-part{padding:0 18px}.homework-part-head{grid-template-columns:26px minmax(0,1fr);gap:10px}.homework-part-head .homework-file-link{grid-column:2;justify-self:start;margin-top:3px}.homework-part .homework-steps{margin:0 -18px}.homework-part .homework-questions{margin:0 0 16px}.homework-part .homework-pdf{width:100%;margin:0 0 16px}}
+.homework-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.homework-detail{scroll-margin-top:100px}
+.documents-panel{margin:24px 0;padding:16px;border:1px solid var(--line,#b8c5bd);border-radius:12px}
+.documents-panel>summary{cursor:pointer;font-weight:600;padding:8px}
