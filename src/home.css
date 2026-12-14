@@ -63,14 +63,3 @@
 @media(max-width:540px){.home-route-art{display:none}}
 
 .home-grid>.home-small-card{grid-column:1 / -1}
-
-/* Design audit refinements */
-.home-intro{margin-bottom:24px;min-height:0}
-.home-intro h1{font-size:clamp(28px,4vw,48px)}
-.home-gauge{max-width:180px}
-.home-next{min-height:240px;padding:24px}
-.home-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.home-directions button{padding:12px;text-align:left;background:transparent;color:inherit;border:1px solid var(--line,#b8c5bd);border-radius:8px;font-size:14px}
-.home-directions small{display:block;margin-top:8px}
-button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-@media(max-width:700px){.home-intro{display:block}.home-gauge{max-width:none;width:100%;margin:12px 0}.home-gauge-face{display:none}.home-gauge p{letter-spacing:normal}.home-next{min-height:0;gap:16px}.home-directions{grid-template-columns:1fr}}

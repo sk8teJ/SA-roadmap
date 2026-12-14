@@ -2,10 +2,10 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import './mindmap.css';
 
 type Topic={name:string;children?:Topic[]};
-type Props={initialTarget?:string;topics:Topic[];progress:(name:string)=>number;count:(name:string)=>number;lessonStats:(name:string)=>{done:number;total:number};preview:(name:string)=>string[];reference:(name:string)=>boolean;open:(name:string)=>void;completed:number;total:number;dark:boolean;footer?:ReactNode};
+type Props={topics:Topic[];progress:(name:string)=>number;count:(name:string)=>number;preview:(name:string)=>string[];reference:(name:string)=>boolean;open:(name:string)=>void;completed:number;total:number;dark:boolean;footer?:ReactNode};
 const W=3000,H=2200;
 const root={x:1385,y:1060,w:230,h:74};
-const rows=[680,940,1200,1460];
+const rows=[235,735,1235,1735];
 function curve(x1:number,y1:number,x2:number,y2:number){const bend=(x1+x2)/2;return `M${x1} ${y1} C${bend} ${y1},${bend} ${y2},${x2} ${y2}`}
 const blend=(from:number[],to:number[],ratio:number)=>`rgb(${from.map((part,i)=>Math.round(part+(to[i]-part)*ratio)).join(' ')})`;
 const state=(percent:number,reference:boolean)=>reference?'Справочник':percent===0?'Не освоено':percent===100?'Освоено':'В процессе';
@@ -23,18 +23,14 @@ function colors(percent:number,dark:boolean){
   line:blend([190,198,193],[31,172,78],ratio)
  };
 }
-export default function MindMap({initialTarget,topics,progress,count,lessonStats,preview,reference,open,completed,total,dark,footer}:Props){
- const [list,setList]=useState(()=>window.innerWidth<700);
+export default function MindMap({topics,progress,count,preview,reference,open,completed,total,dark,footer}:Props){
  const [scale,setScale]=useState(.72),[offset,setOffset]=useState({x:0,y:0}),[dragging,setDragging]=useState(false);
- const [search,setSearch]=useState(''),[selected,setSelected]=useState(initialTarget||'');
- const [expanded,setExpanded]=useState<string[]>(initialTarget?[initialTarget]:[]);
- const [legendOpen,setLegendOpen]=useState(false);
+ const [search,setSearch]=useState(''),[selected,setSelected]=useState('');
  const [focusBranch,setFocusBranch]=useState('');
  const start=useRef({x:0,y:0,ox:0,oy:0,moved:false});const stage=useRef<HTMLDivElement>(null);
  const [viewport,setViewport]=useState({width:1200,height:650});
- useEffect(()=>{const element=stage.current;if(!element)return;const observer=new ResizeObserver(()=>{if(element.clientWidth&&element.clientHeight)setViewport({width:element.clientWidth,height:element.clientHeight})});observer.observe(element);return()=>observer.disconnect()},[]);
-
- const reset=()=>{setScale(Math.min((stage.current?.clientWidth||1200)/W,(stage.current?.clientHeight||650)/H));setOffset({x:0,y:0})};
+ useEffect(()=>{const element=stage.current;if(!element)return;const observer=new ResizeObserver(()=>setViewport({width:element.clientWidth,height:element.clientHeight}));observer.observe(element);return()=>observer.disconnect()},[]);
+ const reset=()=>{setScale(Math.min(.8,Math.max(.43,(stage.current?.clientWidth||1200)/W)));setOffset({x:0,y:0})};
  const zoom=(factor:number)=>setScale(s=>Math.min(1.6,Math.max(.35,Math.round(s*factor*100)/100)));
  const onPointerDown=(e:React.PointerEvent)=>{if((e.target as Element).closest('button,[data-map-control]'))return;e.preventDefault();start.current={x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y,moved:false};setDragging(true);e.currentTarget.setPointerCapture(e.pointerId)};
  const onPointerMove=(e:React.PointerEvent)=>{if(!dragging)return;const dx=e.clientX-start.current.x,dy=e.clientY-start.current.y;if(Math.abs(dx)+Math.abs(dy)>4)start.current.moved=true;setOffset({x:start.current.ox+dx,y:start.current.oy+dy})};
@@ -51,33 +47,13 @@ export default function MindMap({initialTarget,topics,progress,count,lessonStats
  ]);
  const matches=search.trim()?nodes.filter(node=>node.name.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru'))).slice(0,8):[];
  const locate=(node:typeof nodes[number])=>{setOffset({x:(W/2-node.position.x-node.position.w/2)*scale,y:(H/2-node.position.y-node.position.h/2)*scale});setSelected(node.name);setSearch('')};
- const initialApplied=useRef(false);
- useEffect(()=>{
-  if(list)return;
-  if(!initialApplied.current){initialApplied.current=true;if(!selected){setScale(Math.min(.9,viewport.width/1500,viewport.height/1000));return}}
-  const node=nodes.find(node=>node.name===selected);
-  if(node)setOffset({x:(W/2-node.position.x-node.position.w/2)*scale,y:(H/2-node.position.y-node.position.h/2)*scale});
- },[list,viewport.width,viewport.height]);
  const pan=(x:number,y:number)=>setOffset(current=>({x:current.x+x,y:current.y+y}));
  const visible={x:W/2-(viewport.width/2+offset.x)/scale,y:H/2-(viewport.height/2+offset.y)/scale,w:viewport.width/scale,h:viewport.height/scale};
  const selectedNode=nodes.find(node=>node.name===selected);
  const selectedRoot=topics.find(topic=>topic.name===selected||topic.children?.some(child=>child.name===selected||child.children?.some(grandchild=>grandchild.name===selected)))?.name||'';
  const fill=(percent:number)=>{const {line,...paint}=colors(percent,dark);return paint};
- const query=search.trim().toLocaleLowerCase('ru');
- const contains=(item:Topic,name:string):boolean=>item.name===name||Boolean(item.children?.some(child=>contains(child,name)));
- const matchesTree=(item:Topic):boolean=>item.name.toLocaleLowerCase('ru').includes(query)||Boolean(item.children?.some(matchesTree));
- const selectList=(item:Topic)=>{setSelected(item.name);setExpanded(previous=>previous.includes(item.name)?previous:[...previous,item.name])};
- const renderItem=(item:Topic):ReactNode=>{
-  if(query&&!matchesTree(item))return null;
-  const stats=lessonStats(item.name);
-  const label=reference(item.name)?'Справочник':state(progress(item.name),false)+' · освоено '+stats.done+' из '+stats.total+' уроков';
-  const content=<><strong>{item.name}</strong><small>{label}</small></>;
-  if(!item.children?.length)return <li key={item.name}><button className="map-list-leaf" aria-current={selected===item.name?'true':undefined} onClick={()=>{setSelected(item.name);open(item.name)}}>{content}<span aria-hidden="true">Читать →</span></button></li>;
-  const isExpanded=Boolean(query)||expanded.includes(item.name)||contains(item,selected);
-  return <li key={item.name}><details open={isExpanded}><summary onClick={event=>{event.preventDefault();if(isExpanded&&!query){if(contains(item,selected))setSelected('');setExpanded(previous=>previous.filter(name=>name!==item.name))}else selectList(item)}}>{content}</summary><button className="map-list-open" onClick={()=>{setSelected(item.name);open(item.name)}}>Открыть материалы направления →</button><ul>{item.children.map(renderItem)}</ul></details></li>;
- };
  return <main className="mind-page"><div className="mind-intro"><div><p className="mind-kicker">КАРТА НАВЫКОВ / SA ROADMAP</p><h1>Путь системного аналитика</h1></div><div className="mind-overall"><strong>{total?Math.round(completed/total*100):0}%</strong><span>{completed} / {total} освоено</span></div></div>
- <div className="map-mode"><button aria-pressed={list} onClick={()=>setList(true)}>Список</button><button aria-pressed={!list} onClick={()=>setList(false)}>Схема</button></div>{list&&<div className="map-list"><input type="search" aria-label="Найти навык" placeholder="Найти навык" value={search} onChange={event=>setSearch(event.target.value)} onKeyDown={event=>{if(event.key==='Escape')setSearch('')}}/><ul>{topics.map(renderItem)}</ul>{query&&!topics.some(matchesTree)&&<p role="status">Ничего не найдено. Попробуй другое название навыка.</p>}</div>}<div className="mind-shell" hidden={list}><div className="mind-tools"><div className="mind-search"><input type="search" value={search} onChange={event=>setSearch(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&matches[0])locate(matches[0]);if(event.key==='Escape')setSearch('')}} placeholder="Найти навык" aria-label="Найти навык на карте"/>{search.trim()&&<div className="mind-search-results">{matches.length?matches.map(node=><button key={node.name} onClick={()=>locate(node)}>{node.name}</button>):<span>Ничего не найдено</span>}</div>}</div>{focusBranch&&<button className="mind-focus-clear" onClick={()=>setFocusBranch('')}>Все ветки <span aria-hidden="true">×</span></button>}<button className="mind-status-toggle" aria-expanded={legendOpen} aria-controls="map-statuses" onClick={()=>setLegendOpen(value=>!value)}>Статусы</button><div id="map-statuses" className="mind-legend" data-open={legendOpen} aria-label="Обозначения прогресса"><span><i className="legend-zero"/> Не освоено</span><span><i className="legend-active"/> В процессе</span><span><i className="legend-done"/> Освоено</span></div><div className="mind-zoom"><button onClick={()=>zoom(1/1.2)} aria-label="Уменьшить карту">−</button><span>{Math.round(scale*100)}%</span><button onClick={()=>zoom(1.2)} aria-label="Увеличить карту">+</button><button onClick={()=>{setScale(Math.min(.9,viewport.width/1500,viewport.height/1000));setOffset({x:0,y:0})}}>К направлениям</button><button onClick={reset}>Вся карта</button></div></div>
+ <div className="mind-shell"><div className="mind-tools"><div className="mind-search"><input type="search" value={search} onChange={event=>setSearch(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&matches[0])locate(matches[0]);if(event.key==='Escape')setSearch('')}} placeholder="Найти навык" aria-label="Найти навык на карте"/>{search.trim()&&<div className="mind-search-results">{matches.length?matches.map(node=><button key={node.name} onClick={()=>locate(node)}>{node.name}</button>):<span>Ничего не найдено</span>}</div>}</div>{focusBranch&&<button className="mind-focus-clear" onClick={()=>setFocusBranch('')}>Все ветки <span aria-hidden="true">×</span></button>}<div className="mind-legend" aria-label="Обозначения прогресса"><span><i className="legend-zero"/> Не освоено</span><span><i className="legend-active"/> В процессе</span><span><i className="legend-done"/> Освоено</span></div><div className="mind-zoom"><button onClick={()=>zoom(1/1.2)} aria-label="Уменьшить карту">−</button><span>{Math.round(scale*100)}%</span><button onClick={()=>zoom(1.2)} aria-label="Увеличить карту">+</button><button onClick={reset}>Вся карта</button></div></div>
  <div className={'mind-stage '+(dragging?'dragging':'')} ref={stage} tabIndex={0} aria-label="Интерактивная карта навыков. Для перемещения используй стрелки клавиатуры" onKeyDown={e=>{if(e.target!==e.currentTarget)return;const direction:{[key:string]:[number,number]}={ArrowLeft:[120,0],ArrowRight:[-120,0],ArrowUp:[0,120],ArrowDown:[0,-120]};if(direction[e.key]){e.preventDefault();pan(...direction[e.key])}}} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)} onWheel={e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}}}>
  <div className="mind-world" style={{width:W,height:H,left:`calc(50% - ${W*scale/2}px + ${offset.x}px)`,top:`calc(50% - ${H*scale/2}px + ${offset.y}px)`,transform:`scale(${scale})`,transformOrigin:'top left'}}>
  <svg className="mind-lines" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><g fill="none" strokeWidth="2">{branches.map(({topic,branch,kids,childPositions,grandchildren,grandPositions,left})=><g key={topic.name} opacity={focusBranch && focusBranch!==topic.name ? 0.25 : 1}><path stroke={colors(progress(topic.name),dark).line} d={curve(left?root.x:root.x+root.w,root.y+root.h/2,left?branch.x+branch.w:branch.x,branch.y+branch.h/2)}/>{kids.map((c,j)=><path key={c.name} stroke={colors(progress(c.name),dark).line} d={curve(left?branch.x:branch.x+branch.w,branch.y+branch.h/2,left?childPositions[j].x+childPositions[j].w:childPositions[j].x,childPositions[j].y+childPositions[j].h/2)}/>)}{grandchildren.map(({grandchild,parentIndex},j)=><path key={grandchild.name} stroke={colors(progress(grandchild.name),dark).line} d={curve(left?childPositions[parentIndex].x:childPositions[parentIndex].x+childPositions[parentIndex].w,childPositions[parentIndex].y+childPositions[parentIndex].h/2,left?grandPositions[j].x+grandPositions[j].w:grandPositions[j].x,grandPositions[j].y+grandPositions[j].h/2)}/>)}</g>)}</g></svg>
