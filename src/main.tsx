@@ -5,7 +5,6 @@ import MindMap from './MindMap';
 import HomeworkPage from './HomeworkPage';
 import HomePage from './HomePage';
 import RouteScene from './RouteScene';
-import {animateGenie} from './genieMotion';
 import {topics} from './catalog';
 import {groupFor,orderSections} from './curriculum';
 import {focusHeading,linkedSections,parseMaterial,type Section} from './material';
@@ -57,15 +56,10 @@ function App(){
   if(view===next){update?.();return}
   if(switchingRef.current)return;
   const stage=document.querySelector<HTMLElement>('.view-stage');
-  const source=document.querySelector<HTMLButtonElement>('.top nav button[data-view="'+view+'"]');
-  const destination=document.querySelector<HTMLButtonElement>('.top nav button[data-view="'+next+'"]');
   const commit=(awaitReveal=false)=>{flushSync(()=>{if(next==='home')setHomeRevealComplete(!awaitReveal);update?.();setView(next)});window.scrollTo(0,0)};
-  if(!stage||!source||!destination||!stage.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){commit();return}
+  if(!stage||!stage.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches){commit();return}
   switchingRef.current=true;
   stage.classList.add('view-stage-switching');
-  const priorVisibility=stage.style.visibility;
-  const detailedTransition=view==='reader'||next==='reader';
-  // Reading contains a large document: animate the live surface instead of cloning it.
   const fadeSlide=async(direction:'out'|'in')=>{
    const frames=direction==='out'
     ?[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}]
@@ -76,14 +70,11 @@ function App(){
   void (async()=>{
    let changed=false;
    try{
-    if(detailedTransition)await fadeSlide('out');
-    else await animateGenie(stage,source,'out',false);
+    await fadeSlide('out');
     commit(next==='home');changed=true;
-    if(detailedTransition)await fadeSlide('in');
-    else await animateGenie(stage,destination,'in',false);
+    await fadeSlide('in');
    }catch{if(!changed)commit()}
    finally{
-    stage.style.visibility=priorVisibility;
     stage.classList.remove('view-stage-switching');
     switchingRef.current=false;
     if(changed&&next==='home')setHomeRevealComplete(true);

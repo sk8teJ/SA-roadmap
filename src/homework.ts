@@ -8,9 +8,9 @@ export type Homework={id:string;title:string;description:string;steps:HomeworkSt
 export const homework:Homework[]=[{
  id:'hw-json',
  title:'Задание 1: конспект и JSON',
- description:'Сделать конспект 50 страниц, пройти тренажёр, исправить JSON из задания и оформить результат в своей копии шаблона.',
+ description:'Законспектировать материал до «Сбора требований», пройти тренажёр, исправить JSON из задания и оформить результат в своей копии шаблона.',
  steps:[
-  {id:'hw-json-notes-50',title:'Конспект: 50 страниц',detail:''},
+  {id:'hw-json-notes-50',title:'Конспект до «Сбора требований»',detail:'Введение и ориентиры, роль аналитика, методологии разработки, требования и их артефакты до конца сравнения User Story и Use Case. Сам «Сбор требований» входит во второе задание.'},
   {id:'hw-json-course',title:'Пройти JSON-тренажёр',detail:'Открой страницу сравнения JSON и выполни упражнения.',url:'https://json.qa.studio/diff',action:'Открыть тренажёр'},
   {id:'hw-json-task',title:'Исправить JSON из задания',detail:'В PDF шесть исходных фрагментов. Исправленные варианты запиши рядом с оригиналами во вкладке JSON своей копии шаблона.',url:'/homework/json-task.pdf',action:'Открыть PDF'}
  ]
@@ -25,7 +25,7 @@ export const homework:Homework[]=[{
   {id:'hw-methodologies-answers',title:'Ответы на все 10 вопросов готовы',detail:''}
  ],
  parts:[
-  {id:'hw2-notes',title:'Конспект: 50 страниц',description:'Сделать конспект 50 страниц.',stepIds:['hw-notes-50-done']},
+  {id:'hw2-notes',title:'Конспект от «Сбора требований» до «Баз данных и SQL»',description:'Начни со «Сбора требований» и закончи блок о требованиях. Затем законспектируй моделирование процессов и данных, интерфейсы и технические основы. Базы данных и SQL входят в третье задание.',stepIds:['hw-notes-50-done']},
   {id:'hw2-us',title:'User Stories',description:'Написать по четыре истории для маркетплейса, ИИ-сервиса и мобильного банка. Объяснить ценность и оценить каждую историю по INVEST.',fileUrl:'/homework/us-task.pdf',stepIds:['hw-user-stories-done']},
   {id:'hw2-ucs',title:'Use Case Scenarios',description:'Описать три сценария по шаблону UCS: поиск на маркетплейсе, заявку на кредитную карту и авторизацию X5ID. Для каждого нужен основной поток и не менее двух альтернативных. Не вводи реальные телефон и паспортные данные.',fileUrl:'/homework/ucs-task.pdf',stepIds:['hw-use-case-scenarios-done']},
   {id:'hw2-questions',title:'Вопросы по методологиям',description:'Ответить на вопросы только своими словами, без нейросетей и помощников. Ответы записать в своей копии шаблона.',stepIds:['hw-methodologies-answers'],questions:[
@@ -40,6 +40,20 @@ export const homework:Homework[]=[{
    'Какие основные ритуалы есть в Scrum?',
    'Что такое стори поинт?'
   ]}
+ ]
+},{
+ id:'hw-assignment-3',
+ title:'Задание 3: базы данных и SQL, диаграммы и артефакты',
+ description:'Оформи конспект и решения задач в своей копии шаблона.',
+ steps:[
+  {id:'hw3-notes',title:'Конспект готов',detail:''},
+  {id:'hw3-tasks',title:'Все три задачи выполнены',detail:''},
+  {id:'hw3-theory',title:'Теория прочитана',detail:''}
+ ],
+ parts:[
+  {id:'hw3-notes',title:'Конспект блока «Базы данных и SQL»',description:'Законспектируй весь блок. Ориентир по исходному материалу — третьи 50 страниц, до страницы 150 из 339.',stepIds:['hw3-notes']},
+  {id:'hw3-tasks',title:'Задачи 1–3',description:'Выполни три задачи из PDF. Для первой выбери знакомый объект или сервис и нарисуй несколько диаграмм, которые покажут, как он устроен. Подойдут холодильник, банковское приложение или Ozon.',fileUrl:'/homework/tasks-1-3.pdf',stepIds:['hw3-tasks']},
+  {id:'hw3-theory',title:'Основные артефакты требований',description:'Прочитай в PDF о том, в каком виде аналитик передаёт результаты своей работы команде.',fileUrl:'/homework/artifacts.pdf',stepIds:['hw3-theory']}
  ]
 }];
 
